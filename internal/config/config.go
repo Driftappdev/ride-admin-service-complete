@@ -86,13 +86,32 @@ type JWTConfig struct {
 
 // ServicesConfig holds gRPC / HTTP addresses for downstream microservices.
 type ServicesConfig struct {
-	CouponService         string `mapstructure:"coupon_service"`
-	PromotionService      string `mapstructure:"promotion_service"`
-	MemberService         string `mapstructure:"member_service"`
-	PricingService        string `mapstructure:"pricing_service"`
-	PricingSignalsService string `mapstructure:"pricing_signals_service"`
-	PartnerService        string `mapstructure:"partner_service"`
-	NotifService          string `mapstructure:"notification_service"`
+	CouponService          string `mapstructure:"coupon_service"`
+	PromotionService       string `mapstructure:"promotion_service"`
+	UserCouponService      string `mapstructure:"user_coupon_service"`
+	UserRewardService      string `mapstructure:"user_reward_service"`
+	RewardService          string `mapstructure:"reward_service"`
+	GatewayInsentive       string `mapstructure:"gateway_insentive_service"`
+	MemberService          string `mapstructure:"member_service"`
+	PricingService         string `mapstructure:"pricing_service"`
+	PricingPolicyService   string `mapstructure:"pricing_policy_service"`
+	PricingSignalsService  string `mapstructure:"pricing_signals_service"`
+	PartnerService         string `mapstructure:"partner_service"`
+	NotifService           string `mapstructure:"notification_service"`
+	MassengerService       string `mapstructure:"massenger_service"`
+	ElixirService          string `mapstructure:"elixir_service"`
+	UserTripHistory        string `mapstructure:"user_trip_history_service"`
+	UserTransactionHistory string `mapstructure:"user_transaction_history_service"`
+	UserProfileService     string `mapstructure:"user_profile_service"`
+	UserOrderHistory       string `mapstructure:"user_order_history_service"`
+	UserMemberService      string `mapstructure:"user_member_service"`
+	UserInsentiveHistory   string `mapstructure:"user_insentive_history_service"`
+	DriverRewardsService   string `mapstructure:"driver_rewards_service"`
+	DriverProfileService   string `mapstructure:"driver_profile_service"`
+	DriverHistoryService   string `mapstructure:"driver_history_service"`
+	AuthService            string `mapstructure:"auth_service"`
+	AccessControlService   string `mapstructure:"access_control_service"`
+	AnalysService          string `mapstructure:"analys_service"`
 }
 
 type LoggingConfig struct {

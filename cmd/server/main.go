@@ -14,6 +14,7 @@ import (
 	appconfig "github.com/yourorg/ride-admin-service/config/appconfig"
 	httpadapter "github.com/yourorg/ride-admin-service/internal/adapter/http"
 	grpcoutbound "github.com/yourorg/ride-admin-service/internal/adapter/outbound/grpc"
+	httpoutbound "github.com/yourorg/ride-admin-service/internal/adapter/outbound/http"
 	appcoupon "github.com/yourorg/ride-admin-service/internal/application/coupon"
 	appmember "github.com/yourorg/ride-admin-service/internal/application/member"
 	apppricing "github.com/yourorg/ride-admin-service/internal/application/pricing"
@@ -150,6 +151,34 @@ func main() {
 	reportH := handler.NewReportHandler(reportSvc, log)
 	notifDispatcher := grpcoutbound.NewNotificationAdapter(getConn(grpcPool, "notification-service", log), log)
 	notifH := handler.NewNotificationHandler(eventPublisher, notifDispatcher, log)
+	controlPlaneAdapter := httpoutbound.NewControlPlaneAdapter(getenv("ADMIN_CONTROL_SHARED_SECRET", "change-this-enterprise-secret"))
+	controlPlaneServices := map[string]string{
+		"analys-service":           serviceAddr(cfg, "ANALYS_HTTP_ADDR", "http://localhost:9020", func(c *appconfig.Config) string { return c.Services.AnalysService }),
+		"user-trip-history":        serviceAddr(cfg, "USER_TRIP_HISTORY_HTTP_ADDR", "http://localhost:8083", func(c *appconfig.Config) string { return c.Services.UserTripHistory }),
+		"user-transaction-history": serviceAddr(cfg, "USER_TRANSACTION_HISTORY_HTTP_ADDR", "http://localhost:8084", func(c *appconfig.Config) string { return c.Services.UserTransactionHistory }),
+		"user-profile-service":     serviceAddr(cfg, "USER_PROFILE_HTTP_ADDR", "http://localhost:8085", func(c *appconfig.Config) string { return c.Services.UserProfileService }),
+		"user-order-history":       serviceAddr(cfg, "USER_ORDER_HISTORY_HTTP_ADDR", "http://localhost:8086", func(c *appconfig.Config) string { return c.Services.UserOrderHistory }),
+		"user-member-service":      serviceAddr(cfg, "USER_MEMBER_HTTP_ADDR", "http://localhost:8087", func(c *appconfig.Config) string { return c.Services.UserMemberService }),
+		"user-insentive-history":   serviceAddr(cfg, "USER_INSENTIVE_HISTORY_HTTP_ADDR", "http://localhost:8088", func(c *appconfig.Config) string { return c.Services.UserInsentiveHistory }),
+		"driver-rewards-service":   serviceAddr(cfg, "DRIVER_REWARDS_HTTP_ADDR", "http://localhost:8092", func(c *appconfig.Config) string { return c.Services.DriverRewardsService }),
+		"driver-profile-service":   serviceAddr(cfg, "DRIVER_PROFILE_HTTP_ADDR", "http://localhost:8093", func(c *appconfig.Config) string { return c.Services.DriverProfileService }),
+		"driver-history-service":   serviceAddr(cfg, "DRIVER_HISTORY_HTTP_ADDR", "http://localhost:8094", func(c *appconfig.Config) string { return c.Services.DriverHistoryService }),
+		"pricing-service":          serviceAddr(cfg, "PRICING_HTTP_ADDR", "http://localhost:19101", func(c *appconfig.Config) string { return c.Services.PricingService }),
+		"pricing-policy-service":   serviceAddr(cfg, "PRICING_POLICY_HTTP_ADDR", "http://localhost:19102", func(c *appconfig.Config) string { return c.Services.PricingPolicyService }),
+		"pricing-signals-service":  serviceAddr(cfg, "PRICING_SIGNALS_HTTP_ADDR", "http://localhost:9014", func(c *appconfig.Config) string { return c.Services.PricingSignalsService }),
+		"coupon-service":           serviceAddr(cfg, "COUPON_HTTP_ADDR", "http://localhost:9001", func(c *appconfig.Config) string { return c.Services.CouponService }),
+		"promotion-service":        serviceAddr(cfg, "PROMOTION_HTTP_ADDR", "http://localhost:9002", func(c *appconfig.Config) string { return c.Services.PromotionService }),
+		"user-coupon-service":      serviceAddr(cfg, "USER_COUPON_HTTP_ADDR", "http://localhost:9015", func(c *appconfig.Config) string { return c.Services.UserCouponService }),
+		"user-reward-service":      serviceAddr(cfg, "USER_REWARD_HTTP_ADDR", "http://localhost:9016", func(c *appconfig.Config) string { return c.Services.UserRewardService }),
+		"reward-service":           serviceAddr(cfg, "REWARD_HTTP_ADDR", "http://localhost:9017", func(c *appconfig.Config) string { return c.Services.RewardService }),
+		"gateway-insentive":        serviceAddr(cfg, "GATEWAY_INSENTIVE_HTTP_ADDR", "http://localhost:9018", func(c *appconfig.Config) string { return c.Services.GatewayInsentive }),
+		"notification-service":     serviceAddr(cfg, "NOTIFICATION_HTTP_ADDR", "http://localhost:2222", func(c *appconfig.Config) string { return c.Services.NotifService }),
+		"massenger-service":        serviceAddr(cfg, "MASSENGER_HTTP_ADDR", "http://localhost:8089", func(c *appconfig.Config) string { return c.Services.MassengerService }),
+		"dift_backend_elixir":      serviceAddr(cfg, "DIFT_BACKEND_ELIXIR_HTTP_ADDR", "http://localhost:4000", func(c *appconfig.Config) string { return c.Services.ElixirService }),
+		"auth-service":             serviceAddr(cfg, "AUTH_HTTP_ADDR", "http://localhost:8081", func(c *appconfig.Config) string { return c.Services.AuthService }),
+		"access-control-service":   serviceAddr(cfg, "ACCESS_CONTROL_HTTP_ADDR", "http://localhost:8082", func(c *appconfig.Config) string { return c.Services.AccessControlService }),
+	}
+	controlPlaneH := handler.NewControlPlaneHandler(controlPlaneAdapter, eventPublisher, controlPlaneServices, log)
 
 	adminLoader := &redisAdminLoader{cache: redisStore}
 
@@ -171,6 +200,7 @@ func main() {
 			PricingHandler:      pricingH,
 			ReportHandler:       reportH,
 			NotificationHandler: notifH,
+			ControlPlaneHandler: controlPlaneH,
 			AdminLoader:         adminLoader,
 			RateLimiter:         redisStore,
 			Publisher:           eventPublisher,

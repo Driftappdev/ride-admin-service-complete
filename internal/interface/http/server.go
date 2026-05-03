@@ -23,7 +23,7 @@ type ServerConfig struct {
 	ShutdownTimeout time.Duration
 	JWTSecret       []byte
 	JWTIssuer       string
-	RateLimit       int           // requests per window
+	RateLimit       int // requests per window
 	RateLimitWindow time.Duration
 }
 
@@ -39,11 +39,12 @@ type Dependencies struct {
 	NotificationHandler *handler.NotificationHandler
 	PartnerHandler      *handler.PartnerHandler
 	SupportHandler      *handler.SupportHandler
+	ControlPlaneHandler *handler.ControlPlaneHandler
 
 	// Middleware
-	AdminLoader  middleware.AdminLoader
-	RateLimiter  middleware.RateLimiter
-	Publisher    middleware.AuditPublisher
+	AdminLoader middleware.AdminLoader
+	RateLimiter middleware.RateLimiter
+	Publisher   middleware.AuditPublisher
 }
 
 // Server is the HTTP server.
@@ -118,6 +119,13 @@ func NewServer(cfg ServerConfig, deps Dependencies, log *zap.Logger) *Server {
 	notifGroup := v1.Group("")
 	notifGroup.Use(middleware.RequirePermission(admin.PermNotifSend, deps.AdminLoader, log))
 	deps.NotificationHandler.RegisterRoutes(notifGroup)
+
+	// Control plane routes (super-admin backoffice automation)
+	if deps.ControlPlaneHandler != nil {
+		controlGroup := v1.Group("")
+		controlGroup.Use(middleware.RequirePermission(admin.PermSuperAdmin, deps.AdminLoader, log))
+		deps.ControlPlaneHandler.RegisterRoutes(controlGroup)
+	}
 
 	srv := &http.Server{
 		Addr:         cfg.Addr,

@@ -1,4 +1,4 @@
-# Ride Admin Service — Enterprise ERP-style Admin Gateway
+db ide Admin Service — Enterprise ERP-style Admin Gateway
 
 ## Architecture Overview
 
